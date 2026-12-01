@@ -110,7 +110,9 @@ GitHub と Firebase の画面で設定できれば、セットアップできま
 ### 1. テンプレートからリポジトリを作る
 
 1. [kwaka1208/fireside](https://github.com/kwaka1208/fireside) を開き、右上の **Use this template** → **Create a new repository** を選びます。
-2. リポジトリ名（例：`events`）を入れ、**Public** を選んで作成します。
+2. リポジトリ名（例：`events`）を入れ、**Public** を選びます。
+3. **Choose hash algorithm** があるときは、**SHA-1** を選びます（既定のまま）。SHA-256 を選ぶと、作るときに「We were unable to clone kwaka1208/fireside's contents」と出て失敗します。fireside は SHA-1 のリポジトリで、Git は SHA-1 と SHA-256 のリポジトリのあいだで中身をやり取りできないためです。作れたとしても、本体の更新（[本体を更新する](#本体を更新する)）を取り込めません。
+4. **Create repository** を押して作成します。
 
 > [!NOTE]
 > 「Fork」ではなく「Use this template」を使ってください。フォークしたリポジトリでは、Actions が最初は動きません。
@@ -122,7 +124,7 @@ GitHub と Firebase の画面で設定できれば、セットアップできま
 ### 2. Firebase のプロジェクトを作る
 
 1. [Firebase コンソール](https://console.firebase.google.com/)で **プロジェクトを作成** します。Google アナリティクスは不要です。
-2. **Authentication** を開いて **始める** を押し、**ログイン方法** タブで **Google** を有効にします。
+2. **セキュリティ** → **Authentication** を開いて **始める** を押し、**ログイン方法** タブで **Google** を有効にします。
 3. **Firestore Database** を開いて **データベースの作成** を押します。
    - ロケーションは **asia-northeast1（東京）** などを選びます。あとから変えられません。
    - モードは **本番環境モード** を選びます。ルールは Deploy のときに自動で設定されます。
@@ -130,7 +132,7 @@ GitHub と Firebase の画面で設定できれば、セットアップできま
 > [!IMPORTANT]
 > データベースは、必ずこの手順で先に作ってください。作らないまま Deploy が動くと、データベースが米国（`nam5`）に作られてしまいます。
 
-4. プロジェクトの概要の横の歯車 → **プロジェクトの設定** → **全般** の下にある **マイアプリ** で、ウェブアプリ（`</>` のアイコン）を追加します。Firebase Hosting の設定は不要です。
+4. プロジェクトの概要の下の歯車（**プロジェクトの設定**）→ **全般** の下にある **マイアプリ** で、ウェブアプリ（`</>` のアイコン）を追加します。Firebase Hosting の設定は不要です。
 5. 表示された `firebaseConfig` の `apiKey`・`authDomain`・`projectId`・`appId` の 4 つを控えておきます（手順 6 で使います）。これらは公開してよい値です。
 
 ### 3. ログインを許可するドメインを登録する
@@ -152,7 +154,7 @@ GitHub Actions が Firestore を読み書きするための鍵を作ります。
 | Firebase ルール管理者（`roles/firebaserules.admin`） | セキュリティルールのデプロイ |
 | Cloud Datastore インデックス管理者（`roles/datastore.indexAdmin`） | インデックスのデプロイ |
 | Cloud Datastore ユーザー（`roles/datastore.user`） | メールの送信と、送ったことの記録 |
-| Service Usage ユーザー（`roles/serviceusage.serviceUsageConsumer`） | Firestore の API が有効か確かめる |
+| Service Usage コンシューマー（`roles/serviceusage.serviceUsageConsumer`） | Firestore の API が有効か確かめる |
 
 4. 作成したサービスアカウントを開き、**鍵** タブ → **鍵を追加** → **新しい鍵を作成** → **JSON** を選びます。JSON ファイルがダウンロードされます。
 
@@ -472,6 +474,7 @@ GitHub の画面だけで済ませたい場合は、README などに 1 行足し
 
 | 症状 | 原因と対処 |
 |---|---|
+| Use this template で作ると「We were unable to clone kwaka1208/fireside's contents」と出る | Choose hash algorithm で SHA-256 を選んでいます。できかけのリポジトリを削除し、SHA-1 を選んで作り直してください（セットアップの手順 1） |
 | ログインのポップアップがすぐ閉じる | 承認済みドメインに `ユーザー名.github.io`（または独自ドメイン）がありません（セットアップの手順 3） |
 | スマートフォンで、ログインのボタンを押すと白い画面（`〜.firebaseapp.com`）のまま進まない | LINE や Instagram、Google アプリなどの中のブラウザで開いています。こうしたブラウザでは Google のログインがうまくいきません。Safari や Chrome で開き直してください。サイトも、アプリの中のブラウザだと分かったときは、ログインのボタンの上に開き直し方を出します |
 | ログインのボタンを押しても何も起きない | ブラウザがポップアップをブロックしています。アドレスバーの表示からポップアップを許可してください |
