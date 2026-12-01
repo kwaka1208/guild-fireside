@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- The Guild のファビコン（ブラウザのタブ）。OGP 画像の紋章（盾と </>）を小さくしたもの。文字は書体に頼らず線で描く -->
+  <path d="M32 3 L58 12.5 V33 C58 49 47.5 57.5 32 62 C16.5 57.5 6 49 6 33 V12.5 Z" fill="#e8a838" stroke="#14213d" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="none" stroke="#14213d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 24 L14 32 L22 40"/>
+    <path d="M42 24 L50 32 L42 40"/>
+    <path d="M35 21 L29 43"/>
+  </g>
+</svg>
