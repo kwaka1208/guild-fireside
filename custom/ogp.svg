@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!--
+    The Guild の OGP 画像の元データ。custom/ogp.png はこの SVG から書き出す（PNG を直接直さない）。
+    書体は Alfa Slab One と Zen Kaku Gothic New（どちらも Google Fonts）。書き出し方は custom/README.md を参照
+  -->
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0 H0 V40" fill="none" stroke="#1f2d4d" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0b84a"/>
+      <stop offset="1" stop-color="#d9962a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景 -->
+  <rect width="1200" height="630" fill="#14213d"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect x="0" y="600" width="1200" height="30" fill="#e8a838"/>
+
+  <!-- 左：名前と説明 -->
+  <g font-family="'Zen Kaku Gothic New', 'Hiragino Sans', 'IPAGothic', sans-serif">
+    <text x="84" y="158" font-size="28" font-weight="700" fill="#e8a838" letter-spacing="6">FOR FUTURE ENGINEERS</text>
+    <text x="78" y="290" font-family="'Alfa Slab One', 'Rockwell', serif" font-size="128" fill="#f7f2e6">The Guild</text>
+    <text x="84" y="372" font-size="40" font-weight="900" fill="#f7f2e6">エンジニアを本気で目指す、</text>
+    <text x="84" y="428" font-size="40" font-weight="900" fill="#f7f2e6">若い人のためのグループ</text>
+    <text x="84" y="510" font-size="26" font-weight="500" fill="#b8c2d6">将来の選択肢として。ジョブチェンジとして。</text>
+    <text x="84" y="552" font-size="26" font-weight="700" fill="#e8a838">本気で考えている人のみ welcome.</text>
+  </g>
+
+  <!-- 右：ギルドの紋章（盾と、コードの記号と、リボン） -->
+  <g transform="translate(838 120)">
+    <circle cx="150" cy="190" r="178" fill="none" stroke="#2c3d63" stroke-width="2" stroke-dasharray="4 10"/>
+    <!-- 盾 -->
+    <path d="M150 40 L262 82 V178 C262 262 214 314 150 344 C86 314 38 262 38 178 V82 Z" fill="url(#shield)"/>
+    <path d="M150 62 L242 97 V178 C242 249 203 293 150 320 C97 293 58 249 58 178 V97 Z" fill="none" stroke="#14213d" stroke-width="4" opacity="0.35"/>
+    <!-- </> -->
+    <text x="150" y="226" text-anchor="middle" font-family="'Alfa Slab One', 'DejaVu Sans Mono', monospace" font-size="92" fill="#14213d">&lt;/&gt;</text>
+    <!-- リボン -->
+    <path d="M0 330 H300 L280 356 L300 382 H0 L20 356 Z" fill="#f7f2e6"/>
+    <text x="150" y="363" text-anchor="middle" font-family="'Alfa Slab One', serif" font-size="19" fill="#14213d" letter-spacing="2">ENGINEERS GUILD</text>
+  </g>
+</svg>
