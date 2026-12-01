@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!--
+    The Guild のホーム画面のアイコンの元データ。custom/favicon.png はこの SVG から書き出す（512×512）。
+    この SVG は公開しない（公開するのは favicon.svg と favicon.png）
+  -->
+  <rect width="512" height="512" fill="#14213d"/>
+  <path d="M256 70 L410 126 V246 C410 342 348 396 256 430 C164 396 102 342 102 246 V126 Z" fill="#e8a838"/>
+  <g fill="none" stroke="#14213d" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M196 196 L148 248 L196 300"/>
+    <path d="M316 196 L364 248 L316 300"/>
+    <path d="M272 180 L240 316"/>
+  </g>
+</svg>
