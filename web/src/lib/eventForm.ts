@@ -20,6 +20,10 @@ export interface EventFormValues {
   /** 空なら定員なし */
   capacity: string;
   published: boolean;
+  /** 中止にする（編集のときだけ選べる） */
+  cancelled: boolean;
+  /** 申込者に印を付ける欄の名前。空なら「集金」 */
+  checkLabel: string;
 }
 
 export const emptyEventForm: EventFormValues = {
@@ -34,6 +38,8 @@ export const emptyEventForm: EventFormValues = {
   onlineAccess: '',
   capacity: '',
   published: false,
+  cancelled: false,
+  checkLabel: '',
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -74,6 +80,8 @@ export function eventToForm(event: EventDoc, onlineAccess = ''): EventFormValues
     onlineAccess,
     capacity: event.capacity === null ? '' : String(event.capacity),
     published: event.published,
+    cancelled: event.cancelled,
+    checkLabel: event.checkLabel ?? '',
   };
 }
 
@@ -92,6 +100,7 @@ export function formToInput(values: EventFormValues, registrationCount = 0): Eve
   const venue = online ? ONLINE_VENUE : values.venue.trim();
   const address = online ? '' : values.address.trim();
   const onlineAccess = online ? values.onlineAccess.trim() : '';
+  const checkLabel = values.checkLabel.trim();
 
   if (!title) errors.push('タイトルを入力してください。');
   if (!venue) errors.push('会場を入力してください。');
@@ -101,6 +110,9 @@ export function formToInput(values: EventFormValues, registrationCount = 0): Eve
   if (address.length > LIMITS.eventAddress) errors.push(`住所は ${LIMITS.eventAddress} 文字以内にしてください。`);
   if (onlineAccess.length > LIMITS.eventOnlineAccess) {
     errors.push(`接続先は ${LIMITS.eventOnlineAccess} 文字以内にしてください。`);
+  }
+  if (checkLabel.length > LIMITS.eventCheckLabel) {
+    errors.push(`印を付ける欄の名前は ${LIMITS.eventCheckLabel} 文字以内にしてください。`);
   }
 
   const startAt = fromLocalInput(values.startAt);
@@ -138,6 +150,59 @@ export function formToInput(values: EventFormValues, registrationCount = 0): Eve
       onlineAccess,
       capacity,
       published: values.published,
+      cancelled: values.cancelled,
+      checkLabel,
     },
+  };
+}
+
+/** 開始日時を選んだときに入れる時刻 */
+export const DEFAULT_START_TIME = '12:00';
+/** 終了日時が空のとき、開始日時の何時間後を入れるか */
+export const DEFAULT_DURATION_HOURS = 2;
+
+/**
+ * 開始日時を変えたときのフォームの値。
+ * 空の状態から日付を選んだときは、時刻を 12:00 にする（ブラウザが今の時刻などを入れるため）。
+ * 終了日時がまだ空なら、開始日時の 2 時間後を入れる。終了日時を入れてあれば変えない
+ */
+export function withStartAt(values: EventFormValues, next: string): EventFormValues {
+  const startAt = !values.startAt && next ? next.replace(/T.*$/, `T${DEFAULT_START_TIME}`) : next;
+  const start = fromLocalInput(startAt);
+  const endAt =
+    !values.endAt && start
+      ? toLocalInput(new Date(start.getTime() + DEFAULT_DURATION_HOURS * 60 * 60 * 1000))
+      : values.endAt;
+  return { ...values, startAt, endAt };
+}
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * 複製した新しいイベントのフォームの値。内容は元のイベントのまま、下書きにする（中止にしたイベントを複製しても、中止にはしない）。
+ * 日時は、曜日・時刻・長さ・締切までの間隔を保ったまま、開始日時が now より後になるまで 1 週間ずつ進める
+ * （定例会を、次の回として作りやすくするため）。元が先の日付なら、そのまま 1 週間後にする。
+ * 進めた締切がもう過ぎているときは、締切を空にする（開始日時が締切になる）
+ */
+export function copyForm(values: EventFormValues, now: Date): EventFormValues {
+  const start = fromLocalInput(values.startAt);
+  if (!start) return { ...values, published: false, cancelled: false };
+  let weeks = 1;
+  while (start.getTime() + weeks * WEEK_MS <= now.getTime()) weeks++;
+  // 夏時間のある地域でも時刻がずれないよう、日付だけを進める
+  const shift = (value: string) => {
+    const d = fromLocalInput(value);
+    if (!d) return value;
+    return toLocalInput(new Date(d.getFullYear(), d.getMonth(), d.getDate() + weeks * 7, d.getHours(), d.getMinutes()));
+  };
+  const deadlineAt = values.deadlineAt ? shift(values.deadlineAt) : '';
+  const deadline = fromLocalInput(deadlineAt);
+  return {
+    ...values,
+    startAt: shift(values.startAt),
+    endAt: shift(values.endAt),
+    deadlineAt: deadline && deadline.getTime() > now.getTime() ? deadlineAt : '',
+    published: false,
+    cancelled: false,
   };
 }
